@@ -126,7 +126,7 @@ add_filter('the_content', function (string $content) {
 		if ($is_dependency_excluded) continue;
 
 		$disk_post = find_disk_post(
-			$post->post_type,
+			$dependency_post->post_type,
 			$dependency_id,
 		);
 		if (!$disk_post) continue;
@@ -171,6 +171,9 @@ function perform_migrations() {
 				$live_site_url,
 				$disk_site_url,
 			);
+		};
+		$migration_after_steps[] = function () use (&$metadata) {
+			set_posts_metadata($metadata);
 		};
 	}
 
@@ -236,7 +239,7 @@ function rename_database_post(int $post_id, string $post_name) {
 	if (!$post) return;
 
 	$post->post_name = $post_name;
-	wp_update_post($post);
+	with_no_post_save_kses(fn() => wp_update_post($post));
 }
 
 function write_database_post(int $post_id, string $content) {
@@ -248,7 +251,24 @@ function write_database_post(int $post_id, string $content) {
 	if (!$content) return;
 
 	$post->post_content = $content;
-	wp_update_post($post);
+	with_no_post_save_kses(fn() => wp_update_post($post));
+}
+
+/** @param closure():void $fn */
+function with_no_post_save_kses(\Closure $fn) {
+	// prevent kses filtering out of elements like <canvas>, <slot>, etc.
+	$kses_priority = has_filter('content_save_pre', 'wp_filter_post_kses');
+	$has_kses = $kses_priority !== false;
+
+	try {
+		if ($has_kses)
+			remove_filter('content_save_pre', 'wp_filter_post_kses', $kses_priority);
+
+		$fn();
+	} finally {
+		if ($has_kses)
+			add_filter('content_save_pre', 'wp_filter_post_kses', $kses_priority);
+	}
 }
 
 function read_disk_post(string $path) {
