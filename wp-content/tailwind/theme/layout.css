@@ -2,13 +2,13 @@
 	--spacing: 0.25rem;
 	--sp: var(--spacing);
 
-	--radius-xs: calc(0.25 * var(--sp));
-	--radius-sm: calc(0.5 * var(--sp));
-	--radius: calc(1 * var(--sp));
-	--radius-md: calc(2 * var(--sp));
-	--radius-lg: calc(3 * var(--sp));
-	--radius-xl: calc(4 * var(--sp));
-	--radius-2xl: calc(6 * var(--sp));
+	--radius-xs: calc(0 * var(--sp));
+	--radius-sm: calc(0 * var(--sp));
+	--radius: calc(0 * var(--sp));
+	--radius-md: calc(0 * var(--sp));
+	--radius-lg: calc(1 * var(--sp));
+	--radius-xl: calc(2 * var(--sp));
+	--radius-2xl: calc(3 * var(--sp));
 }
 
 @layer base {
