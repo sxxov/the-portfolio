@@ -19,9 +19,20 @@ import { setStyles } from '/+std/dom/setStyles.js';
 import { watchElementRect } from '/+std/dom/watchElementRect.js';
 import { some } from '/+std/functional/some.js';
 import { lerp } from '/+std/math/lerp.js';
-import { bin, subscribe } from '/+std/signal/Signal.js';
+import { bin, derive, Signal, subscribe } from '/+std/signal/Signal.js';
 import { cast } from '/+std/type/utilities/cast.js';
 import { viewportSize } from '/+std/viewport/viewportSize.js';
+
+const emptyRect = /** @type {const} */ ({
+	x: undefined,
+	y: undefined,
+	width: undefined,
+	height: undefined,
+});
+const emptyViewportSize = /** @type {const} */ ({
+	width: undefined,
+	height: undefined,
+});
 
 export const AnBehavior = behavior(
 	'an',
@@ -54,13 +65,44 @@ export const AnBehavior = behavior(
 			const _ = bin();
 			const { attach } = $sheet;
 
-			const rect = watchElementRect(element);
+			// only the fill effects read the element's rect & the viewport size,
+			// so only watch them then. watching keeps resize & intersection
+			// observers alive per element, & every change re-runs the
+			// subscription below (re-attaching the theatre object), e.g. for
+			// every voxel swipe cell whenever the swipe moves to another post
+			const { scaleFill, clipFill, centerFill } = switches;
+			const fills = derive(
+				{ scaleFill, clipFill, centerFill },
+				({ $scaleFill, $clipFill, $centerFill }) =>
+					Boolean($scaleFill || $clipFill || $centerFill),
+			);
+			const elementRect = watchElementRect(element);
+			const rect = new Signal(emptyRect, ({ set }) =>
+				subscribe({ fills }, ({ $fills }) => {
+					if (!$fills) {
+						set(emptyRect);
+						return;
+					}
+
+					return elementRect.subscribe(set);
+				}),
+			);
+			const fillViewportSize = new Signal(emptyViewportSize, ({ set }) =>
+				subscribe({ fills }, ({ $fills }) => {
+					if (!$fills) {
+						set(emptyViewportSize);
+						return;
+					}
+
+					return viewportSize.subscribe(set);
+				}),
+			);
 
 			_._ = subscribe(
 				{
 					name,
 					rect,
-					viewportSize,
+					viewportSize: fillViewportSize,
 					...switches,
 				},
 				({

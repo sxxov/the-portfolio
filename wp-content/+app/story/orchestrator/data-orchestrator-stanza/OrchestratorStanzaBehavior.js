@@ -12,7 +12,9 @@ export const OrchestratorStanzaBehavior = behavior(
 		start = t.number;
 		end = t.number;
 		view = new Signal(/** @type {View | undefined} */ (undefined));
-		progress = t.number.transient.styling.default(0);
+		// not `.styling`: an inherited custom property written every frame on
+		// a stanza restyles its whole subtree (thousands of nodes for posts)
+		progress = t.number.transient.default(0);
 		time = derive(
 			{
 				progress: this.progress,
