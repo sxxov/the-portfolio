@@ -1,3 +1,166 @@
 <!-- wp:paragraph -->
-<p>Among us.</p>
+<p>Jiewo (借我), Mandarin for "lend me", is a borrow checker for TypeScript. Not a real one, mind you; a silly, crabby one, built from type-level trickery &amp; a compiler plugin, so that a small subset of Rust's ownership rules can be checked in code that still ships as plain JavaScript.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The readme opens with a disclaimer, so this post will too. If you can write your performance-critical thing in Rust, Zig, Go, C, or even C#, you do not need this library, &amp; you should please go do that instead. Still here? Then you are probably stuck in JavaScript land, which is exactly who this was made for.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code {"language":"typescript"} --><pre class="wp-block-code"><code>function main() {
+	const sum = stack!(new Vector3(), (v) =&gt; v.set(0, 0, 0));
+
+	for (let i = 0; i &lt; 1_000_000; i++) {
+		// one vector, reset &amp; reused on every iteration
+		const vec = stack!(new Vector3(), (v) =&gt; v.set(0, 0, 0));
+
+		// lend it out, read-only &amp; mutably
+		doSomething($!(vec), $$!(vec));
+
+		sum.add(vec);
+	}
+}
+</code></pre><!-- /wp:code -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Why would anyone want this?</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Idiomatic TypeScript allocates without a second thought: a fresh vector here, an options object there, an array that gets pushed to until it is big enough. In most code that is fine, because the garbage collector cleans up after you. In a hot path that runs every frame however, every one of those objects becomes work for the collector, &amp; that work shows up as stutters you cannot schedule around.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The well-known fix is to reuse memory, à la <a href="https://threejs.org/">three.js</a> taking an existing <code>Vector3</code> as an "out" parameter instead of returning a new one. The catch is that reuse brings use-after-free back into a garbage-collected language. Keep a reused object around past the next call, &amp; its contents quietly change underneath you, with no crash to tell you why. So the point of Jiewo isn't really speed; it's making the speedy patterns safe enough to use everywhere.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Ownership, but in types</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Jiewo gives you a handful of labels to put on a value, like <code>$&lt;T&gt;</code> for a read-only borrow, <code>$$&lt;T&gt;</code> for a mutable borrow, <code>_&lt;T&gt;</code> for ownership, &amp; <code>Static&lt;T&gt;</code> for the reused values covered further down. Each one is the original type (made deeply read-only, in the case of <code>$&lt;T&gt;</code>), intersected with an optional property keyed by a <code>unique symbol</code> that never exists at runtime.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The trick lives in the receivers. A function that asks for ownership declares the same symbol keys, but types them as an error message instead. Pass it a borrow, &amp; TypeScript tries to fit the borrow's tag into that string literal, fails, then prints the string literal at the bottom of its error:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code {"language":"typescript"} --><pre class="wp-block-code"><code>function keep(vec: _&lt;Vector3&gt;) {}
+
+function peek(vec: $&lt;Vector3&gt;) {
+	keep(vec);
+	// Type 'TypeContainer&lt;Vector3&gt;' is not assignable to type
+	// '"Borrow checker: A borrow cannot be passed to this receiver,
+	// as it expects to own the value."'.
+}
+</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>No language service plugin, no custom diagnostics; just the stock compiler, made to say something it was never designed to say. It reads a little like a ransom note, but it does read.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Wait, why are there exclamation marks?</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The macros, like <code>$!(value)</code> or <code>stack!(value)</code>, look like Rust, but they are valid TypeScript. <code>$</code> is declared as a global that might be <code>undefined</code>, so <code>$!</code> is simply a non-null assertion followed by a call, which the type checker happily accepts &amp; types like any other function. At build time, the transformer walks the syntax tree looking for exactly that shape--a call whose callee is a non-null expression--&amp; swaps each one for whatever its macro compiles to.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>For borrows, that is nothing at all. <code>borrow!(b)</code> compiles down to a plain <code>b</code>, so every one of these checks lives &amp; dies at compile time, without costing anything at runtime.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Statics, aka. where the speed comes from</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><code>stack!</code> is the macro that does the heavy lifting. It hoists the value out of the function, creates it exactly once, &amp; leaves behind a resetter that runs at the declaration site every time the function comes back around:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code {"language":"typescript"} --><pre class="wp-block-code"><code>// you write
+function main() {
+	const vec = stack!(new Vector3(), (v) =&gt; v.set(0, 0, 0));
+}
+
+// which roughly compiles to
+const main__vec_1 = new Vector3();
+function main__vec__resetter_1(v) {
+	v.set(0, 0, 0);
+}
+function main() {
+	const vec = (main__vec__resetter_1(main__vec_1), main__vec_1);
+}
+</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Since the reset happens at the declaration, it works inside loops &amp; conditionals too, recycling the same object on every pass. Hand it a literal, like <code>stack!({ x: 0, y: 0 })</code>, &amp; the resetter is generated for you--it walks the literal, re-assigning each primitive back to where it started. The one rule is that a resetter must not touch anything from its surrounding scope, since it no longer lives there; keeping it closure-free also lets the JIT treat each one as a plain, monomorphic function.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The type system then holds up its end of the deal. A static can be borrowed as often as you like, but it can never be owned or moved, because letting it out of its function would leak a reference that gets overwritten on the next call:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code {"language":"typescript"} --><pre class="wp-block-code"><code>function main() {
+	const vec = stack!(new Vector3(), (v) =&gt; v.set(0, 0, 0));
+	const moved = move!(vec, (eat(vec), vec));
+	// Type 'TypeContainer&lt;Vector3&gt;' is not assignable to type
+	// '"Borrow checker: A static cannot be moved to anywhere out of
+	// its containing function, as it would leak its reference."'.
+}
+</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Even return values get this treatment. <code>ok!()</code> &amp; <code>err!()</code> write into a single result object hoisted per function, which means returning costs no allocation, &amp; also means you must destructure the result right away. Hold on to it across another call, &amp; you have written the exact bug this library exists to prevent. Spooky.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Moving is a little funky</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Handing ownership over is where TypeScript fought back the hardest. To move a value, you write <code>move!(value, (eat(value), value))</code>, where <code>eat</code> is an <code>asserts v is never</code> function that narrows the original to <code>never</code>, turning any later use of it into a compile error. TypeScript is picky about where it honours assertion functions, &amp; that comma expression is the spelling that gets it to narrow alongside the move. Is it pretty? Not really. Does it work? It does, &amp; the readme keeps a list of the spellings that don't.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Does it actually do anything?</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>To find out, the same Sudoku solver got written three times in <a href="https://github.com/sxxov/jiewo-sudoku"><code>jiewo-sudoku</code></a>. <code>managed</code> uses Jiewo, <code>unmanaged</code> is the same code with every Jiewo construct stripped out, &amp; <code>idiomatic</code> is how you would probably write it on a normal day--pushing to arrays instead of pre-allocating them, &amp; recursing instead of iterating.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>     name             hz     min     max    mean
+   · managed    2,662.10  0.3339  0.5036  0.3756
+   · unmanaged  1,351.65  0.6619  0.8552  0.7398
+   · idiomatic  1,863.47  0.4717  0.6816  0.5366
+
+  managed
+    1.43x faster than idiomatic
+    1.97x faster than unmanaged
+</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>On this example run, <code>managed</code> comes out 1.43× faster than <code>idiomatic</code>, &amp; 1.97× faster than <code>unmanaged</code>. The interesting one is <code>unmanaged</code>, which comes dead last; it over-allocates to fit every possible input, just like <code>managed</code>, but without the reuse that makes over-allocating pay off. Your numbers will differ by machine, so do clone it &amp; run <code>npm run bench</code> yourself.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Reflection</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Would I recommend you install it? Honestly, probably not, &amp; the readme says as much, twice. The principles are the real product here: hoist working objects out of hot functions, reset them at the top, pass "out" parameters instead of returning fresh ones, &amp; never hold a reference across a call that might overwrite it. Once those click, they can be replicated by hand in any codebase, without a transformer anywhere near your build.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>There's also plenty left undone. <code>local!</code> is still an identity function, waiting to be wired up to JavaScript's new <code>using</code> keyword for some reference-counted invalidation. The unmanaged fallback of <code>stack!</code> quietly re-creates its value every time, &amp; its documentation opens with "Do not use this." Bending a type system that never asked to be a borrow checker into one was, a fun technical experiment though, &amp; the source is all on <a href="https://github.com/sxxov/jiewo">GitHub</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>As for the asterisk in the title, it stands for "mostly". <code>stack!</code> creates once &amp; <code>ok!</code> returns without allocating, but nothing stops you from writing a fresh <code>{ row, col }</code> inside a loop, which the managed Sudoku solver itself still does. The borrow checker keeps reuse honest; it doesn't do the reusing for you.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>To be continued</strong>, once <code>local!</code> learns to do something.</p>
 <!-- /wp:paragraph -->
