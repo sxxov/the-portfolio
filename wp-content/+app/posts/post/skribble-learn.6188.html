@@ -1,0 +1,303 @@
+<!-- wp:paragraph -->
+<p>A school app has a funny job. It has to serve parents, students, &amp; staff at once, juggle homework, attendance, merits, notices, &amp; money, &amp; still look like it belongs to whichever school's crest is on the splash screen.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Skribble Learn is the school management system made by Skribble Lab, where I currently work, &amp; this is the ground-up rewrite of its mobile app. I'm its sole designer &amp; engineer, from the Figma file to the store builds, starting from an empty Flutter project on 30 June 2026. The result is one codebase that turns into a separately branded app for every school, on iOS, Android, &amp; the web, in English, Chinese, &amp; Malay.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:bare/composite-provider {"name":"post/content/full-width/provider"} -->
+<!-- wp:block {"ref":1097,"lock":{"move":true,"remove":true}} /-->
+
+<!-- wp:bare/composite-fill -->
+<!-- wp:bare/weaver -->
+<figure class=""><!-- wp:columns {"isStackedOnMobile":false} -->
+<div class="wp-block-columns is-not-stacked-on-mobile"><!-- wp:column -->
+<div class="wp-block-column"><!-- wp:image {"id":6198,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://localhost/wp-content/uploads/byltGX.png" alt="Home, as a guardian" class="wp-image-6198"/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column -->
+<div class="wp-block-column"><!-- wp:image {"id":6200,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://localhost/wp-content/uploads/GKnw8d.png" alt="Today&#039;s homework" class="wp-image-6200"/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column -->
+<div class="wp-block-column"><!-- wp:image {"id":6201,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://localhost/wp-content/uploads/3P_ur4.png" alt="A month of attendance" class="wp-image-6201"/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column -->
+<div class="wp-block-column"><!-- wp:image {"id":6203,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://localhost/wp-content/uploads/BtXcFf.png" alt="A notice, opened from the inbox" class="wp-image-6203"/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns -->
+
+<!-- wp:bare/composite-provider {"name":"post/content/block/caption"} -->
+<!-- wp:block {"ref":3308,"lock":{"move":true,"remove":true}} /-->
+
+<!-- wp:bare/composite-fill -->
+<!-- wp:paragraph -->
+<p>Home, homework, attendance, &amp; the inbox</p>
+<!-- /wp:paragraph -->
+<!-- /wp:bare/composite-fill -->
+<!-- /wp:bare/composite-provider --></figure>
+<!-- /wp:bare/weaver -->
+<!-- /wp:bare/composite-fill -->
+<!-- /wp:bare/composite-provider -->
+
+<!-- wp:columns {"isStackedOnMobile":false} -->
+<div class="wp-block-columns is-not-stacked-on-mobile"><!-- wp:column {"width":"62%"} -->
+<div class="wp-block-column" style="flex-basis:62%"><!-- wp:image {"id":6205,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://localhost/wp-content/uploads/UkGctZ.png" alt="Switching profiles on a tablet" class="wp-image-6205"/><figcaption class="wp-element-caption">Profile picker on tablet</figcaption></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"width":"38%"} -->
+<div class="wp-block-column" style="flex-basis:38%"><!-- wp:image {"id":6199,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://localhost/wp-content/uploads/AhxMX.png" alt="Switching profiles on a phone" class="wp-image-6199"/><figcaption class="wp-element-caption">&amp; on a phone</figcaption></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns -->
+
+<!-- wp:columns {"isStackedOnMobile":false} -->
+<div class="wp-block-columns is-not-stacked-on-mobile"><!-- wp:column -->
+<div class="wp-block-column"><!-- wp:image {"id":6202,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://localhost/wp-content/uploads/eJTjcJ.png" alt="Reward &amp; punishment records" class="wp-image-6202"/><figcaption class="wp-element-caption">Merits &amp; demerits</figcaption></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column -->
+<div class="wp-block-column"><!-- wp:image {"id":6210,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://localhost/wp-content/uploads/RKUr1X.png" alt="Picking a date to filter the inbox by" class="wp-image-6210"/><figcaption class="wp-element-caption">Filtering the inbox by date</figcaption></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">One app, every school</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The app this replaces keeps a branch per school, &amp; those branches differ only in config &amp; branding. So every fix has to be carried across every branch, every feature gets ported once per school, &amp; every release means remembering which line it's cut from. Cut it from the wrong one, &amp; you either drag in thousands of commits or ship one school's feature to every school. Fun? Not really. So the first decision was to never do that again. Each school is a package under <code>packages/&lt;school&gt;</code>, &amp; a package is mostly data: a <code>package.yaml</code> with the school's identity, features, store links, &amp; services, a design system, &amp; a logo that every icon, splash screen, &amp; favicon gets generated from. A fix or a feature now lands once, for every school, &amp; six school packages build from the same code today.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Everything runs through <code>please</code>, a CLI I built for the repo. <code>please dev</code> runs one school's app, <code>please build</code> builds every school for every platform, &amp; <code>please doctor</code> checks versions, environments, &amp; configs before anything goes out. Is a bespoke CLI for one Flutter app a bit much? Perhaps, but the alternative was a wiki page of shell incantations, &amp; nobody reads those.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:bare/weaver -->
+<figure class=""><!-- wp:columns {"isStackedOnMobile":false} -->
+<div class="wp-block-columns is-not-stacked-on-mobile"><!-- wp:column -->
+<div class="wp-block-column"><!-- wp:image {"id":6198,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://localhost/wp-content/uploads/byltGX.png" alt="Home in the primary school build" class="wp-image-6198"/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column -->
+<div class="wp-block-column"><!-- wp:image {"id":6195,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://localhost/wp-content/uploads/BLeFhz.png" alt="Home in a red school theme" class="wp-image-6195"/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column -->
+<div class="wp-block-column"><!-- wp:image {"id":6196,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://localhost/wp-content/uploads/lPopWh.png" alt="Home in a yellow school theme" class="wp-image-6196"/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns -->
+
+<!-- wp:bare/composite-provider {"name":"post/content/block/caption"} -->
+<!-- wp:block {"ref":3308,"lock":{"move":true,"remove":true}} /-->
+
+<!-- wp:bare/composite-fill -->
+<!-- wp:paragraph -->
+<p>One codebase, three themes</p>
+<!-- /wp:paragraph -->
+<!-- /wp:bare/composite-fill -->
+<!-- /wp:bare/composite-provider --></figure>
+<!-- /wp:bare/weaver -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">A design system that's hard to break</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Every colour, type size, radius, easing, &amp; transition in the app is a token, &amp; each school's package swaps in its own set. On top of the tokens sit the components, from buttons &amp; drawers to filters, menus, &amp; tab pickers, &amp; every page is assembled from those instead of reinventing its own.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Tokens only work if nobody routes around them, so the repo has its own lint package of 65 rules, with names like <code>colours_are_tokens</code>, <code>uniform_gaps_are_spacing</code>, &amp; <code>widgets_extend_design_widget</code>. A hard-coded hex code doesn't survive analysis, &amp; neither does a button with no label. Every journey test fails on a tappable control that a screen reader can't name, &amp; on any string missing from one of the three languages.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Whose data am I looking at?</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A parent's account isn't one person. It's the parent, plus every child linked to them, &amp; the app lets them act as any of those profiles--same screens, but a different person's homework, attendance, &amp; wallet. The danger is obvious: if switching profiles looks like nothing happened, how do you know whose fees you're about to pay?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>So a switch has to look like a switch. One selection drives everything a profile sees, &amp; every page is keyed by it. A switch starts each page over, with its filters &amp; scroll reset, whilst a page holding unsaved answers asks before it lets you go. Over the top of all that plays a cover, splitting one profile from the next so clearly that you can't miss it.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The cover started life as a mock I animated in After Effects, which I then took apart layer by layer. Parenting, pivots, &amp; keyframes all came across, with AE's speed &amp; influence values turned into cubic béziers, until the rebuilt timeline matched the rendered frames to within about 2 px. The ripple is a fragment shader that warps the app's own pixels with refraction, chromatic aberration, &amp; a light crest, spreading out from wherever you last tapped. The switch itself happens only once the screen is fully covered, &amp; with reduced motion on, the warp &amp; the scaling drop out, leaving a cover that simply fades in &amp; out.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:columns {"isStackedOnMobile":false} -->
+<div class="wp-block-columns is-not-stacked-on-mobile"><!-- wp:column {"width":"51.6%"} -->
+<div class="wp-block-column" style="flex-basis:51.6%"><!-- wp:video {"id":6193} -->
+<figure class="wp-block-video"><video autoplay loop muted src="https://localhost/wp-content/uploads/qct7t.mp4" playsinline></video><figcaption class="wp-element-caption">My After Effects mock, in placeholder colours</figcaption></figure>
+<!-- /wp:video --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"width":"24.7%"} -->
+<div class="wp-block-column" style="flex-basis:24.7%"><!-- wp:video {"id":6194} -->
+<figure class="wp-block-video"><video autoplay loop muted src="https://localhost/wp-content/uploads/KAO1M2.mov" playsinline></video><figcaption class="wp-element-caption">An early build</figcaption></figure>
+<!-- /wp:video --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"width":"23.7%"} -->
+<div class="wp-block-column" style="flex-basis:23.7%"><!-- wp:video {"id":6214} -->
+<figure class="wp-block-video"><video autoplay loop muted src="https://localhost/wp-content/uploads/6F5ipm.mp4" playsinline></video><figcaption class="wp-element-caption">The build today</figcaption></figure>
+<!-- /wp:video --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Things that look like they open, open</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A lot of small calls go into an app feeling obvious. A list row that looks like it opens, opens a detail drawer. A page opened from a card grows out of that card, then shrinks back into it on Back--Material's container transform, rebuilt on the app's own router. The page is laid out once at full size &amp; only ever scaled between 0.9× &amp; 1×, with a clip doing the rest, so nothing reflows mid-flight. Tab, enter, &amp; clear do what a keyboard user expects, &amp; under reduced motion it all falls back to the platform's own transitions.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:columns {"isStackedOnMobile":false} -->
+<div class="wp-block-columns is-not-stacked-on-mobile"><!-- wp:column -->
+<div class="wp-block-column"><!-- wp:video {"id":6216} -->
+<figure class="wp-block-video"><video autoplay loop muted src="https://localhost/wp-content/uploads/UV_akl.mp4" playsinline></video><figcaption class="wp-element-caption">Receipts, then one receipt, each growing out of what was tapped</figcaption></figure>
+<!-- /wp:video --></div>
+<!-- /wp:column -->
+
+<!-- wp:column -->
+<div class="wp-block-column"><!-- wp:video {"id":6215} -->
+<figure class="wp-block-video"><video autoplay loop muted src="https://localhost/wp-content/uploads/jFn6vX.mp4" playsinline></video><figcaption class="wp-element-caption">Fees growing out of its tile, with each lock explained in a drawer</figcaption></figure>
+<!-- /wp:video --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Fees, &amp; why you can't pay that one</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Fees come with a lot of rules, &amp; a parent shouldn't have to guess at any of them. Why can't I pay November's fees yet? The app should say so, right where the fee is. So every fee type now goes through one payment UI, with defaults &amp; rules applied on the client, &amp; the reason shown right where a fee is locked.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>If an outstanding invoice has to be settled first, the callout sits in the bottom actions, right above the pay button. That's on purpose, because it answers the exact question you have in that moment: why am I being made to pay this one? Money screens also get one extra rule: they never say more than the server has. There's no success before the server confirms it, no unknown amount shown as zero, &amp; an invoice still being processed polls on its own, with a "Last checked" time, instead of pretending it's settled.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:columns {"isStackedOnMobile":false} -->
+<div class="wp-block-columns is-not-stacked-on-mobile"><!-- wp:column -->
+<div class="wp-block-column"><!-- wp:image {"id":6190,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://localhost/wp-content/uploads/1pwBCo.png" alt="Outstanding &amp; upcoming fees, with the reason one must be paid first" class="wp-image-6190"/><figcaption class="wp-element-caption">Outstanding &amp; upcoming fees</figcaption></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column -->
+<div class="wp-block-column"><!-- wp:image {"id":6191,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://localhost/wp-content/uploads/ivD3nZ.png" alt="A drawer explaining why an invoice must be paid first" class="wp-image-6191"/><figcaption class="wp-element-caption">Why this invoice comes first</figcaption></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column -->
+<div class="wp-block-column"><!-- wp:image {"id":6192,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://localhost/wp-content/uploads/eNOX3m.png" alt="A payment result confirmed by the server" class="wp-image-6192"/><figcaption class="wp-element-caption">Success, once the server says so</figcaption></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns -->
+
+<!-- wp:columns {"isStackedOnMobile":false} -->
+<div class="wp-block-columns is-not-stacked-on-mobile"><!-- wp:column -->
+<div class="wp-block-column"><!-- wp:image {"id":6207,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://localhost/wp-content/uploads/I6Aom0.png" alt="The wallet, with its transactions" class="wp-image-6207"/><figcaption class="wp-element-caption">Wallet</figcaption></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column -->
+<div class="wp-block-column"><!-- wp:image {"id":6206,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://localhost/wp-content/uploads/Q-T7E.png" alt="Topping up a wallet with preset amounts" class="wp-image-6206"/><figcaption class="wp-element-caption">Topping up</figcaption></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column -->
+<div class="wp-block-column"><!-- wp:image {"id":6197,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://localhost/wp-content/uploads/OXgCJa.png" alt="Reporting a lost or stolen smart card" class="wp-image-6197"/><figcaption class="wp-element-caption">Reporting a lost smart card</figcaption></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">How it was built</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Under the hood, it's Flutter &amp; Dart, with <code>flutter_hooks</code> for widget state, <code>go_router</code> with generated, typed routes, &amp; <code>freezed</code> models for API resources. App-wide state hangs off a single object, <code>the</code>. Each service extends it with what it owns, &amp; pages only read &amp; describe it, so two pages can never disagree about who you are or what's in your wallet.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">The rulebook</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>I build with coding agents, so the repo carries its own rulebook. There's an architecture doc, a numbered log of decisions with the reason behind each one, six agent skills on how a page, a service, an API client, &amp; a test should be written, &amp; the 65 lint rules from earlier. Every change, agent-written or mine, has to pass all of it before it lands. The decisions log even lists what can't be added without my say, such as a new helper or a compatibility flag, since those become shapes the rest of the code copies.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Tests &amp; captures</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>There are 428 test files, mostly journeys that drive the app by its labels against cloned API fixtures, finding things the way a screen reader would. Then there's the capture harness. <code>please capture</code> runs against a local QA backend full of seeded personas, &amp; shoots every page each school offers, in that school's branding. It shoots them as a guardian, a guardian acting as their child, a staff member, &amp; a signed-out visitor, plus scenarios like maintenance or a disabled smart card.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>One run, about an hour on 16 December, came out to 1,011 screenshots across three schools &amp; three devices, which makes a change to one component reviewable on every page it touches. It's also where every screenshot in this post came from, so no real students were harmed in the making of it.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:bare/composite-provider {"name":"post/content/full-width/provider"} -->
+<!-- wp:block {"ref":1097,"lock":{"move":true,"remove":true}} /-->
+
+<!-- wp:bare/composite-fill -->
+<!-- wp:image {"id":6189,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://localhost/wp-content/uploads/gtr1Ok.png" alt="Thirty screenshots from one capture run" class="wp-image-6189"/><figcaption class="wp-element-caption">A slice of one capture run</figcaption></figure>
+<!-- /wp:image -->
+<!-- /wp:bare/composite-fill -->
+<!-- /wp:bare/composite-provider -->
+
+<!-- wp:paragraph -->
+<p>Since that first commit on 30 June, the app has grown to about 73,000 lines of Dart, not counting generated code.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Reflection</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Was it a lot for one person? Absolutely. Designing a thing &amp; building it at the same time means there's no handoff to blame, but also nobody to stop you fiddling; the page reveal's duration alone went through six values, three of them on the same day. That's what the decisions log is for, though. Every call is written down with its reason, so the next round of fiddling starts from why, not from scratch.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The other thing I learnt is that the boring parts are the product. Nobody screenshots a fee rule, or a failure message that says what actually went wrong, but those are the screens where a parent decides whether to trust the app with their money. The shader is the fun bit; the "Last checked" time is the bit that matters.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>It's heading into parents' hands soon, &amp; I'm sure they'll find plenty I got wrong. When they do, at least it only needs fixing once.</p>
+<!-- /wp:paragraph -->
