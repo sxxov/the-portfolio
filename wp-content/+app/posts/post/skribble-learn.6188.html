@@ -178,28 +178,6 @@
 <!-- /wp:bare/composite-fill -->
 <!-- /wp:bare/composite-provider -->
 
-<!-- wp:bare/composite-provider {"name":"post/content/full-width/provider"} -->
-<!-- wp:block {"ref":1097,"lock":{"move":true,"remove":true}} /-->
-
-<!-- wp:bare/composite-fill -->
-<!-- wp:bare/weaver -->
-<figure class=""><!-- wp:image {"id":6223,"sizeSlug":"full","linkDestination":"none"} -->
-<figure class="wp-block-image size-full"><img src="https://localhost/wp-content/uploads/Rm4qbI.png" alt="Wallet transfer, attendance, leave, &amp; timetable screens in Figma, with their components above" class="wp-image-6223"/></figure>
-<!-- /wp:image -->
-
-<!-- wp:bare/composite-provider {"name":"post/content/block/caption"} -->
-<!-- wp:block {"ref":3308,"lock":{"move":true,"remove":true}} /-->
-
-<!-- wp:bare/composite-fill -->
-<!-- wp:paragraph -->
-<p>Wallet transfers, attendance, leave, &amp; the timetable, with their components above</p>
-<!-- /wp:paragraph -->
-<!-- /wp:bare/composite-fill -->
-<!-- /wp:bare/composite-provider --></figure>
-<!-- /wp:bare/weaver -->
-<!-- /wp:bare/composite-fill -->
-<!-- /wp:bare/composite-provider -->
-
 <!-- wp:columns {"isStackedOnMobile":false} -->
 <div class="wp-block-columns is-not-stacked-on-mobile"><!-- wp:column -->
 <div class="wp-block-column"><!-- wp:image {"id":6222,"sizeSlug":"full","linkDestination":"none"} -->
@@ -214,8 +192,15 @@
 <!-- /wp:column --></div>
 <!-- /wp:columns -->
 
+<!-- wp:html -->
+<figure>
+	<iframe style="margin-inline: auto; width: 100%; height: 75lvh; border: 0" src="https://embed.figma.com/design/aGnpCsiuKPoVmQ4veQMk4L/skribble-learn--mobile-?node-id=1-2&amp;embed-host=share" allowfullscreen></iframe>
+	<figcaption>The Figma file itself, to poke around in</figcaption>
+</figure>
+<!-- /wp:html -->
+
 <!-- wp:paragraph -->
-<p>A lot of the design lives in the small stuff, too. Drawers peek halfway like Android's &amp; push the page back like iOS's when they fill the screen, &amp; dragging one down to dismiss it is first-class. A row of tabs that overflows fades at its edge to say there's more. Inputs have real labels, hints, &amp; error states that clear as soon as you fix them.</p>
+<p>A lot of the design lives in the small stuff, too. A row of tabs that overflows fades at its edge to say there's more, &amp; inputs have real labels, hints, &amp; error states that clear as soon as you fix them.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:heading -->
@@ -223,7 +208,7 @@
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>The redesign's first phase went into the old codebase: 38 pages in nine weeks, through UAT with the schools' PICs, &amp; a new school signed on after seeing it in a pitch. Every one of those pages, though, had to be carried into each school's branch by hand.</p>
+<p>The redesign's first phase, v1.1, went into the old codebase: 38 pages in nine weeks, through UAT with the schools' PICs, &amp; a new school signed on after seeing it in a pitch. Every one of those pages, though, had to be carried into each school's branch by hand.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
@@ -393,7 +378,71 @@
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>Under the hood, it's Flutter &amp; Dart, with <code>flutter_hooks</code> for widget state, <code>go_router</code> with generated, typed routes, &amp; <code>freezed</code> models for API resources. App-wide state hangs off a single object, <code>the</code>. Each service extends it with what it owns, &amp; pages only read &amp; describe it, so two pages can never disagree about who you are or what's in your wallet.</p>
+<p>Under the hood, it's Flutter &amp; Dart, with <code>flutter_hooks</code> for widget state, <code>go_router</code> with generated, typed routes, &amp; <code>freezed</code> models for API resources. App-wide state hangs off a single object, <code>the</code>. Each service extends it with what it owns, &amp; pages only read &amp; describe it, so two pages can never disagree about who you are or what's in your wallet. None of that is unusual on its own. What's unusual is how it got here, how little of Flutter's own look made it in, &amp; how much of the rest runs on house rules.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">v1.1, the build that got retired</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The components came first. By August, v2 already had its buttons, drawers, filters, &amp; forms, &amp; on 7 September I carried them, with the redesigned pages, into the old app in one commit of almost 300 files. That was v1.1: the new UI over the old app's business logic, so nothing a school relied on would change underneath it. It's the version the schools' PICs went through in UAT.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The catch was what sat underneath. The old app runs on GetX, whose controllers are imperative: each page drives itself through its own chain of awaits, flags, &amp; callbacks. v1.1's hooks reached into them through a bridge, <code>useRx</code>, which turned a controller's observables into something a hook could watch. It worked, but Kwang Hua's build still leant on 19 controllers, &amp; each school's copy still lived on its own branch. From October, most of the work moved back into v2, &amp; Kwang Hua's v1.1 build was eventually retired.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Why not Material?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Flutter comes with Material, &amp; most Flutter apps look like it. This one has no <code>Scaffold</code>, no app bars, no Material buttons or bottom sheets, &amp; no ink ripple. Each school's theme is a set of tokens of its own, a little like Material 3's colour roles, but built without Flutter's themes, so the app looks the way it was drawn rather than the way Material would draw it. Every component offers its looks the same way, as a sealed <code>…Style</code> family with a value for each state, so a caller can change one part of a look without inventing a new one.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The drawers are the biggest piece. They peek halfway like Android's sheets, push the page back like iOS's once they fill the screen, &amp; can be dragged down, closed with the ×, or dismissed by tapping outside. A list inside one decides whether a drag scrolls the list or moves the drawer, &amp; a drawer is composed the way Radix composes things, from a trigger, a heading, &amp; its content, so it opens from whatever asked for it.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The ripple is my own too, composited on the GPU with a difference blend, so it darkens light surfaces &amp; lightens dark ones instead of laying a grey wash over everything. Rebuilding also meant owning accessibility. Flutter paints everything onto its own canvas, so a control only exists to a screen reader if it's built to, &amp; every control here reads as one node with one name, with its decorative layers left out.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Material still does the jobs where rebuilding would only cost time: the text field inside the app's own input, the date pickers, the tooltips, &amp; the app's root, which borrows Material's translated strings.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">React habits, in Dart</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The widget code reads like React on purpose. Widgets are final classes, written with Dart's new primary constructors, state lives in hooks, &amp; every effect lists what it depends on. I rewrote <code>useEffect</code>, too. flutter_hooks runs effects during build, so mine run after the frame like React's, may be async, &amp; wait for the last run's cleanup before starting again.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>There are no controllers. A page describes what it sees, &amp; its reads are queries, each holding a sealed result: idle, loading, failed, or ok. The page renders one exhaustive switch over those, so the compiler proves every state has a screen, &amp; a hand-rolled loading flag trips a lint. A read also starts from its last good answer, kept per profile, &amp; a failed re-read never replaces good data, so a dropped connection doesn't blank a page.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Most of those rules exist because something went wrong first. Early on, a few behaviours were written down as prose, for each page to carry out on its own. Every page that did ended up with its own version, &amp; the versions drifted apart. So behaviour that two features need now goes into a shared layer first, whether that's the query layer, the router, or the components, &amp; only then into the pages.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Even the shape of a decision has a rule. A switch, a record switch, a guard, or a ternary is picked by a ranked test: each outcome is written once, the arms come in the order they win, nothing is matched against true or false, &amp; the flattest shape that keeps all that wins. It sounds fussy, but it means any page answers “what does this show, &amp; when?” in one read, top to bottom.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Folders that mirror the URL</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><code>lib/app</code> mirrors the app's URLs, with route groups in parentheses, a habit borrowed from Next.js &amp; SvelteKit: <code>()</code> holds the signed-in pages, &amp; <code>(auth)</code> the signed-out ones, without adding a segment to the address. API clients get a folder per backend route, named after the route itself, so a folder answers “which URL?”, a client's name answers “which URL &amp; verb?”, &amp; a class's name answers “which Laravel class?”</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A page with private parts is a module. Its public face is <code>&lt;page&gt;/&lt;page&gt;.dart</code>, &amp; its parts live in a <code>_/</code> folder that only the module may import. Every top-level name carries all of its file's words, &amp; every function starts with a verb from a lexicon of over 200, some with a narrower sense than usual: <code>fetch</code> means over the network, &amp; <code>load</code> means from disk.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:heading {"level":3} -->
@@ -401,7 +450,11 @@
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>I build with coding agents, so the repo carries its own rulebook. There's an architecture doc, a numbered log of decisions with the reason behind each one, six agent skills on how a page, a service, an API client, &amp; a test should be written, &amp; the 65 lint rules from earlier. Every change, agent-written or mine, has to pass all of it before it lands. The decisions log even lists what can't be added without my say, such as a new helper or a compatibility flag, since those become shapes the rest of the code copies.</p>
+<p>I build with coding agents, so the repo carries its own rulebook. There's an architecture doc, a numbered log of decisions with the reason behind each one, six agent skills on how a page, a service, an API client, &amp; a test should be written, &amp; the 65 lint rules from earlier, all run through one command, <code>./please</code>. Every change, agent-written or mine, has to pass all of it before it lands. The decisions log even lists what can't be added without my say, such as a new helper or a compatibility flag, since those become shapes the rest of the code copies.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The lints are the strict end of it. They live in a package of the repo's own, &amp; each lint's message says what to write instead &amp; why. A new lint starts with a baseline, the list of files that still break it, so every other file is held to it from day one &amp; the list only ever shrinks. Some are about taste as much as safety: <code>the_is_reserved</code> keeps the word “the” for the one object named <code>the</code>, &amp; <code>no_bool_cases</code> stops a switch from matching on true &amp; false.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:heading {"level":3} -->
